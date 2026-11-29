@@ -227,6 +227,9 @@ textarea{min-height:120px;resize:vertical}
 .linkin{font:inherit;font-size:.86rem;flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
 .privbox{border:1px solid var(--private);background:var(--private-soft);border-radius:10px;padding:14px 16px;display:grid;gap:10px}
 .privbox h3{margin:0;font-size:.95rem;color:var(--private);font-weight:600}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.facts button{border:1px solid var(--line);background:var(--panel);color:var(--accent);border-radius:999px;padding:3px 10px;font:inherit;font-size:.8rem;cursor:pointer}
+.facts button:hover{background:var(--accent-soft)}.facts [data-fa=del]{color:var(--private)}
 .files{width:100%;border-collapse:collapse;font-size:.86rem}
 .files td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
 .files td.sz{font-family:var(--f-mono);font-size:.78rem;text-align:right;white-space:nowrap}
@@ -519,7 +522,7 @@ video.vrec{width:100%;max-height:60vh;border-radius:10px;background:#000;margin:
 <body>
 <div class="app">
   <nav class="menubar" aria-label="Menu" id="menubar">
-    <button class="brand" id="homeBrand" type="button" title="Home: All files, top"><span class="bicon" aria-hidden="true">🗄</span><span class="btxt"><span class="bname">BwN Database</span><small class="appver" id="appver" title="Version · date · time published (Sydney)">v01.14 - 30.11.2026 - 10.50AM</small></span></button>
+    <button class="brand" id="homeBrand" type="button" title="Home: All files, top"><span class="bicon" aria-hidden="true">🗄</span><span class="btxt"><span class="bname">BwN Database</span><small class="appver" id="appver" title="Version · date · time published (Sydney)">v01.15 - 30.11.2026 - 10.56AM</small></span></button>
     <span class="seg" role="group" aria-label="View"><a class="segb" href="./" id="toPub">Visitor view</a><span class="segb on" aria-current="page">My view</span></span>
     <span class="menus" id="menus"></span>
     <span class="mdiv" id="mdiv" aria-hidden="true"></span>
@@ -827,6 +830,12 @@ async function realApi() {
     async share(fileId, on) { if (on) await gfetch(`${DRIVE}/files/${fileId}/permissions?fields=id`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role: "reader", type: "anyone" }) });
       else await gfetch(`${DRIVE}/files/${fileId}/permissions/anyoneWithLink`, { method: "DELETE" }).catch(() => { }); },
     async picker() { return drivePicker(token, await folder()); },
+    // file actions on a recording's Drive files (owner, 30 Nov): rename, Bin, move to another Drive folder
+    async rename(fileId, name) { return (await patch(fileId, { name })).json(); },
+    async trash(fileId) { await patch(fileId, { trashed: true }); },
+    async pickFolder() { const d = await drivePicker(token, null, { folder: true }); return d && d[0] ? { id: d[0].id, name: d[0].name } : null; },
+    async move(fileId, to) { const f = await (await gfetch(`${DRIVE}/files/${fileId}?fields=parents`)).json(); const from = (f.parents || []).filter(x => x !== to).join(",");
+      return (await patch(fileId, {}, `&addParents=${to}${from ? "&removeParents=" + from : ""}`)).json(); },
     // MyDatabase cards (owner only, in postPrivate like recordings), WorkFlow folders, Inbox from the Architects
     async cards() { const s = await fs.getDocs(fs.query(fs.collection(db, "postPrivate"), fs.where("kind", "==", "card"))); return s.docs.map(d => ({ id: d.id, ...d.data() })); },
     async saveCard(id, f) { await fs.setDoc(fs.doc(db, "postPrivate", id), { ...f, kind: "card" }, { merge: true }); },
@@ -886,6 +895,7 @@ function demoApi() {
     async adopt() { throw new Error("Not in demo mode."); }, async tag() { },
     async blob(id) { return blobs.get(id); }, async text(id) { return blobs.get(id).text(); },
     async share() { }, async picker() { throw new Error("The Drive picker is not in demo mode."); },
+    async rename(id, name) { return { id, name }; }, async trash() { }, async pickFolder() { return { id: "demo-folder", name: "Demo folder" }; }, async move(id) { return { id }; },
     async cards() { return structuredClone(cards); },
     async saveCard(id, f) { const i = cards.findIndex(c => c.id === id); const v = { id, ...(i >= 0 ? cards[i] : {}), ...f, kind: "card" }; i >= 0 ? cards[i] = v : cards.push(v); },
     async wfFolders() { return structuredClone(wf); }, async saveWf(list) { wf = structuredClone(list); },
@@ -895,11 +905,11 @@ function demoApi() {
   };
 }
 // Google Picker: ticked files become visible to this page (drive.file). A close button guards against Google error pages.
-async function drivePicker(tok, parent) {
+async function drivePicker(tok, parent, opt = {}) {
   if (!window.gapi) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://apis.google.com/js/api.js"; s.onload = ok; s.onerror = no; document.head.append(s); });
   await new Promise(ok => gapi.load("picker", ok));
   return new Promise((ok, no) => {
-    const view = new google.picker.DocsView(google.picker.ViewId.DOCS).setIncludeFolders(true).setMimeTypes("audio/mpeg,audio/mp4,audio/x-m4a,audio/m4a,audio/wav,audio/x-wav,audio/webm,audio/ogg,video/mp4,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    const view = opt.folder ? new google.picker.DocsView(google.picker.ViewId.FOLDERS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes("application/vnd.google-apps.folder") : new google.picker.DocsView(google.picker.ViewId.DOCS).setIncludeFolders(true).setMimeTypes("audio/mpeg,audio/mp4,audio/x-m4a,audio/m4a,audio/wav,audio/x-wav,audio/webm,audio/ogg,video/mp4,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document");
     if (parent) view.setParent(parent);
     const x = document.createElement("button"); x.textContent = "✕ Close"; x.className = "btn"; x.setAttribute("aria-label", "Close the Drive picker");
     x.style.cssText = "position:fixed;top:12px;right:12px;z-index:2147483647";
@@ -908,9 +918,10 @@ async function drivePicker(tok, parent) {
     const fail = () => done(null, new Error("picker: the Drive picker did not open (API key)"));
     const escK = e => { if (e.key === "Escape") loaded ? done([]) : fail(); };
     x.onclick = () => loaded ? done([]) : fail();
-    picker = new google.picker.PickerBuilder().addView(view).enableFeature(google.picker.Feature.MULTISELECT_ENABLED)
+    const pb = new google.picker.PickerBuilder().addView(view); if (!opt.folder) pb.enableFeature(google.picker.Feature.MULTISELECT_ENABLED);
+    picker = pb
       .setOAuthToken(tok).setDeveloperKey(firebaseConfig.apiKey).setAppId(firebaseConfig.messagingSenderId)
-      .setTitle("Tick the recordings to take in").setCallback(d => { if (d.action === "loaded") loaded = true; else if (d.action === "picked") done(d.docs); else if (d.action === "cancel") done([]); })
+      .setTitle(opt.folder ? "Choose the Drive folder to move it to" : "Tick the recordings to take in").setCallback(d => { if (d.action === "loaded") loaded = true; else if (d.action === "picked") done(d.docs); else if (d.action === "cancel") done([]); })
       .build();
     picker.setVisible(true); document.body.append(x); document.addEventListener("keydown", escK);
     t = setTimeout(() => { if (!loaded) fail(); }, 10000);
@@ -1952,11 +1963,13 @@ function showNote0() {
     <p class="pnote">Notes and transcript (private). Type straight in; it saves by itself.</p>
     <section class="np" id="nEd"><label class="tlab" for="nTitle">Title</label><input class="np-ti" id="nTitle" value="${esc(r.title)}" aria-label="Title">${editorHTML("v" + r.id, noteHtml)}</section>
     <section class="privbox" aria-label="Private files"><h3>Private · your Google Drive</h3><p class="pnote">In your Drive folder “To BwN”. Nobody else can open them unless you share the link.</p>
-      <table class="files"><tbody>${(r.files || []).map(x => `<tr><td>${x !== au && /^(audio|video)\//.test(x.mime || "") ? `<button class="btn ghost" type="button" data-play="${esc(x.id)}" style="float:right">▶ Play here</button>` : ""}${x.audio ? "Recording" : "Transcript / file"}${OFFS.has(x.id) ? '<span class="offmark" title="On this device">📥</span>' : ""}<br><span class="pnote">${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name)}</span></td><td class="sz">${x.size ? (x.size / 1048576).toFixed(1) + " MB" : ""}</td></tr>`).join("") || `<tr><td class="pnote">No files.</td></tr>`}</tbody></table></section>`;
+      <table class="files"><tbody>${(r.files || []).map(x => `<tr><td>${x !== au && /^(audio|video)\//.test(x.mime || "") ? `<button class="btn ghost" type="button" data-play="${esc(x.id)}" style="float:right">▶ Play here</button>` : ""}${x.audio ? "Recording" : "Transcript / file"}${OFFS.has(x.id) ? '<span class="offmark" title="On this device">📥</span>' : ""}<br><span class="pnote">${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name)}</span>${x.where ? `<br><span class="pnote">📁 ${esc(x.where)}</span>` : ""}
+        <div class="facts" data-fid="${esc(x.id)}"><button type="button" data-fa="ren" title="Rename this file in Drive">✎ Rename</button><button type="button" data-fa="share" title="${x.shared ? "Stop sharing the link" : "Anyone with the link can open it; the link is copied"}">${x.shared ? "🔗 Shared ✓" : "🔗 Share"}</button><button type="button" data-fa="move" title="Move it to another Drive folder">📁 Move</button><button type="button" data-fa="del" title="Move it to Drive's Bin (30 days to undo)">🗑 Delete</button></div></td><td class="sz">${x.size ? (x.size / 1048576).toFixed(1) + " MB" : ""}</td></tr>`).join("") || `<tr><td class="pnote">No files.</td></tr>`}</tbody></table></section>`;
   if (r.lang === "Arabic") { const ed = N.querySelector(".fw-ed"); ed.lang = "ar"; ed.dir = "rtl"; }
   wireEditor($("nEd"), "v" + r.id, async html => { await api.saveRec(r.id, { note: html }); r.note = html; });
   $("nTitle").onchange = async () => { const t = $("nTitle").value.trim(); if (!t) return; try { await api.saveRec(r.id, { title: t }); r.title = t; draw(); toast("Title saved."); } catch (e) { setupNote(e); } };
   $("nFolder").onclick = () => { sel.clear(); sel.add(r.id); bulkMove(); }; // every BwN DB folder, not only the Map (owner, 14 Nov)
+  N.querySelectorAll(".facts [data-fa]").forEach(b => b.onclick = () => fileAct(r, b.closest(".facts").dataset.fid, b.dataset.fa));
   if (au) { let a = null; const b = $("nPlay");
     b.onclick = async () => {
       if (a) { a.paused ? a.play() : a.pause(); return; }
@@ -1992,7 +2005,7 @@ function helpHTML() {
     <li><b>🗂 WorkFlow · private</b> (top of the Map): your work cards (lists, demos, reports, databases), one folder per Architect and, inside MSA, one per Lead (QuranRevival, Hadith, Dua, Health). Each Architect’s cards land straight in its own folder; only a card that names no known folder waits in <b>🆕 Inbox</b> with a New mark. Drag a card onto any folder to file it; + Folder, Rename and Move are under “All files” when a WorkFlow folder is open. Tap a card’s dot to go todo → working → done.</li>
     <li><b>Find bar</b> (in the top bar): search, filters by Topic · Subject · Project · Type with counts, Show all, Group and Sort; this device remembers them. <b>▦ Cards</b> shows everything as cards; <b>▥ Notebook</b> brings back the three sections. <b>+ Add item</b> adds a card (a file goes to your Drive folder “To BwN”).</li>
     <li><b>Note</b> (right): ▶ Play, the folder and Choose folder, 🔗 Links (Drive files, share link) and 🗑 on one bar; below it the notes and transcript, which save by itself.</li>
-    <li><b>Sizes:</b> drag the thin bars between the sections to make one wider. <b>⧉</b> on a section’s header pops it out as its own window: drag it by its header, resize it from any side or corner; <b>⇲</b> docks it back (View → Dock all sections). Every pop-up window has the same buttons on its title bar: <b>▾</b> folds it to its title bar, <b>◧ ◨</b> snap it to the left or right half, <b>▣</b> fills the page (again: back to its size), <b>⛶</b> full screen (Esc leaves). <b>⛶</b> is also on each docked section. On a card, <b>⧉ Open in a pop-up</b> opens its file here in such a window. <b>📝 Transcribe from the recording</b>: if live typing stays empty (some phones can't type live while recording), press it after ■ Stop; the words are worked out on your device, free (first time downloads about 75 MB). Always check names and Arabic terms. <b>⏸ Pause</b>: while recording, ⏸ beside the timer pauses (P key); ▶ carries on in the same recording. <b>🌐 Sites</b> (menu bar) lists every live GitHub site with its link; tap one to open it in its own window, or <b>📋 Copy all links</b>. <b>📲 Install</b> (top bar, on phones, or whenever the browser offers it) puts BwN on the device as an app with its own icon, opening straight into your Library; on iPhone it shows the two Safari steps. <b>⧉</b> beside any folder opens that folder as its own window; open as many as you like, drag each by its title, resize it from any side or corner, and drop a file or card on it to file it there (View → Close all folder windows). Sizes are remembered on this device.</li><li><b>MMJ from Siyagah:</b> once Siyagah is connected (the badge beside “The Map”), your Mapping My Journey folders and 📝 notes come live from Siyagah; open a note to read it here. Editing MMJ notes and folders from BwN comes with Siyagah’s next step. <b>Order and move:</b> choose a folder and use its <b>↑ ↓</b> (or Alt+↑/↓, or the right-click menu) to move it up or down; drag a folder onto another folder to put it inside; drag files and cards onto any folder. <b>Sections:</b> <b>＋▤</b> makes a new Section, its own group at the top of the Map (private); drop any file, card or recording in it. <b>Folders:</b> tap a folder, then <b>＋📁 new · ✎ rename · ⇄ move · 🗑 delete</b> on the Map’s top row (⊞ / ⊟ open or close all, ＋🎬 new post, 📂 only folders with files), or right-click a folder (long-press on a phone) for the same menu. WorkFlow and Library folders change at once (delete can be undone); Mapping My Journey folders change through Siyagah’s shared folders (Stage 2).</li><li><b>📄 Pages outside Claude:</b> a card’s page (demo, list, report) is kept in your Library and opens on its own at <code>…/library/page.html</code>, private to you; tick <b>Show to visitors</b> on the card to make that page public (anyone with the link).</li><li><b>☰</b> (on the Files header) hides or shows the Map. <b>Status</b> (Any · To do · Doing · Done) filters the list; a search looks in every folder. The page remembers the folder and item you had open. <b>Find and sort</b>: search in the top bar; <b>Filters</b> and <b>Sort</b> sit on the Files bar: search, <b>Filters</b> (Topic, Subject, Project, Type, Group) and <b>Sort</b> by date, type, project, size or stage (Draft · Under process · Finished · Published). Every row and note shows 📁 where it belongs; Filters → Folder paths (or View) shows it in one line or as a tree.</li></ul>
+    <li><b>Sizes:</b> drag the thin bars between the sections to make one wider. <b>⧉</b> on a section’s header pops it out as its own window: drag it by its header, resize it from any side or corner; <b>⇲</b> docks it back (View → Dock all sections). Every pop-up window has the same buttons on its title bar: <b>▾</b> folds it to its title bar, <b>◧ ◨</b> snap it to the left or right half, <b>▣</b> fills the page (again: back to its size), <b>⛶</b> full screen (Esc leaves). <b>⛶</b> is also on each docked section. On a card, <b>⧉ Open in a pop-up</b> opens its file here in such a window. <b>Drive files of a recording</b>: under each file in the Private box, ✎ Rename · 🔗 Share (link copied) · 📁 Move (choose any Drive folder) · 🗑 Delete (to Drive's Bin, 30 days to restore). <b>📝 Transcribe from the recording</b>: if live typing stays empty (some phones can't type live while recording), press it after ■ Stop; the words are worked out on your device, free (first time downloads about 75 MB). Always check names and Arabic terms. <b>⏸ Pause</b>: while recording, ⏸ beside the timer pauses (P key); ▶ carries on in the same recording. <b>🌐 Sites</b> (menu bar) lists every live GitHub site with its link; tap one to open it in its own window, or <b>📋 Copy all links</b>. <b>📲 Install</b> (top bar, on phones, or whenever the browser offers it) puts BwN on the device as an app with its own icon, opening straight into your Library; on iPhone it shows the two Safari steps. <b>⧉</b> beside any folder opens that folder as its own window; open as many as you like, drag each by its title, resize it from any side or corner, and drop a file or card on it to file it there (View → Close all folder windows). Sizes are remembered on this device.</li><li><b>MMJ from Siyagah:</b> once Siyagah is connected (the badge beside “The Map”), your Mapping My Journey folders and 📝 notes come live from Siyagah; open a note to read it here. Editing MMJ notes and folders from BwN comes with Siyagah’s next step. <b>Order and move:</b> choose a folder and use its <b>↑ ↓</b> (or Alt+↑/↓, or the right-click menu) to move it up or down; drag a folder onto another folder to put it inside; drag files and cards onto any folder. <b>Sections:</b> <b>＋▤</b> makes a new Section, its own group at the top of the Map (private); drop any file, card or recording in it. <b>Folders:</b> tap a folder, then <b>＋📁 new · ✎ rename · ⇄ move · 🗑 delete</b> on the Map’s top row (⊞ / ⊟ open or close all, ＋🎬 new post, 📂 only folders with files), or right-click a folder (long-press on a phone) for the same menu. WorkFlow and Library folders change at once (delete can be undone); Mapping My Journey folders change through Siyagah’s shared folders (Stage 2).</li><li><b>📄 Pages outside Claude:</b> a card’s page (demo, list, report) is kept in your Library and opens on its own at <code>…/library/page.html</code>, private to you; tick <b>Show to visitors</b> on the card to make that page public (anyone with the link).</li><li><b>☰</b> (on the Files header) hides or shows the Map. <b>Status</b> (Any · To do · Doing · Done) filters the list; a search looks in every folder. The page remembers the folder and item you had open. <b>Find and sort</b>: search in the top bar; <b>Filters</b> and <b>Sort</b> sit on the Files bar: search, <b>Filters</b> (Topic, Subject, Project, Type, Group) and <b>Sort</b> by date, type, project, size or stage (Draft · Under process · Finished · Published). Every row and note shows 📁 where it belongs; Filters → Folder paths (or View) shows it in one line or as a tree.</li></ul>
     <h3>Where your files are kept</h3><ul>
     <li><b>Recordings and Otter files:</b> in your own Google Drive (BasheeraWaNazeera@gmail.com) → My Drive → folder <b>“To BwN”</b>. Nobody else can open them unless you press “Share link”.</li>
     <li><b>Title, folder, transcript and notes:</b> in the BWN Firebase database (project basheera-wa-nazeera), readable only by your Google account.</li>
@@ -2175,6 +2188,21 @@ function recPause() {
   else if (mr.state === "paused") { mr.resume(); pausedMs += Date.now() - pauseAt; pauseAt = 0; if (srOn) try { sr.start(); } catch { } pb.textContent = "⏸"; pb.title = "Pause (P)"; pb.setAttribute("aria-label", "Pause recording"); $("timer").classList.remove("paused"); $("live").hidden = false; }
 }
 $("rpause").onclick = recPause;
+// ✎ 🔗 📁 🗑 on each Drive file of a recording (owner, 30 Nov): the record keeps the file list in step
+async function fileAct(r, fid, a) {
+  const x = (r.files || []).find(f => f.id === fid); if (!x) return;
+  const keep = async (msg) => { await api.saveRec(r.id, { files: r.files }); toast(msg); draw(); showNote(); };
+  try {
+    if (a === "ren") { const ext = (x.name.match(/\.[a-z0-9]{2,5}$/i) || [""])[0], base = ext ? x.name.slice(0, -ext.length) : x.name;
+      let n = prompt("New name for this file:", base); if (n == null) return; n = n.trim(); if (!n) return; if (ext && !n.toLowerCase().endsWith(ext.toLowerCase())) n += ext;
+      await api.rename(fid, n); x.name = n; await keep("Renamed in Drive."); }
+    if (a === "share") { const on = !x.shared; await api.share(fid, on); x.shared = on;
+      if (on && x.link) { try { await navigator.clipboard.writeText(x.link); } catch { } } await keep(on ? "Shared: anyone with the link can open it. Link copied." : "Sharing stopped: only you can open it."); }
+    if (a === "move") { const f = await api.pickFolder(); if (!f) return; await api.move(fid, f.id); x.where = f.name; await keep("Moved to “" + f.name + "” in Drive."); }
+    if (a === "del") { if (!confirm(`Delete “${x.name}”?\n\nIt goes to your Drive Bin (you can restore it there for 30 days).`)) return;
+      await api.trash(fid); r.files = r.files.filter(f => f.id !== fid); await keep("Moved to the Drive Bin."); }
+  } catch (e) { setupNote(e); }
+}
 // 📝 Transcribe from the recording, on this device, free (owner, 30 Nov: live typing does not work on some phones while recording).
 // Whisper speech-to-text runs in the browser (transformers.js); the model downloads once (about 75 MB) and stays in the browser's store.
 let ASR = null;
