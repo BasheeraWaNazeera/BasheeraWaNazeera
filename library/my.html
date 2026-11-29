@@ -81,6 +81,9 @@ a.segb:hover{color:var(--accent)}
 .ops select{font:inherit;font-size:.88rem;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:5px 8px}
 #rec.on{background:var(--rec);border-color:var(--rec)}
 .timer{font-family:var(--f-mono);font-size:.95rem;min-width:3.6em}
+.timer.paused{animation:tblink 1.2s steps(2,start) infinite}@keyframes tblink{to{visibility:hidden}}
+.tlab{display:block;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 -10px}
+.np .tlab{padding:8px 14px 0;margin:0}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--rec);display:inline-block;animation:p 1s infinite}
 @keyframes p{50%{opacity:.2}}
 @media (prefers-reduced-motion:reduce){.dot{animation:none}}
@@ -516,7 +519,7 @@ video.vrec{width:100%;max-height:60vh;border-radius:10px;background:#000;margin:
 <body>
 <div class="app">
   <nav class="menubar" aria-label="Menu" id="menubar">
-    <button class="brand" id="homeBrand" type="button" title="Home: All files, top"><span class="bicon" aria-hidden="true">🗄</span><span class="btxt"><span class="bname">BwN Database</span><small class="appver" id="appver" title="Version · date · time published (Sydney)">v01.12 - 16.11.2026 - 09.39PM</small></span></button>
+    <button class="brand" id="homeBrand" type="button" title="Home: All files, top"><span class="bicon" aria-hidden="true">🗄</span><span class="btxt"><span class="bname">BwN Database</span><small class="appver" id="appver" title="Version · date · time published (Sydney)">v01.13 - 30.11.2026 - 10.38AM</small></span></button>
     <span class="seg" role="group" aria-label="View"><a class="segb" href="./" id="toPub">Visitor view</a><span class="segb on" aria-current="page">My view</span></span>
     <span class="menus" id="menus"></span>
     <span class="mdiv" id="mdiv" aria-hidden="true"></span>
@@ -525,6 +528,7 @@ video.vrec{width:100%;max-height:60vh;border-radius:10px;background:#000;margin:
       <select id="rlang" aria-label="Language of the recording" title="Language of the recording"><option value="en-AU">EN</option><option value="bn-BD">BN</option><option value="ar-SA">AR</option></select>
       <button class="btn sm" id="rec" title="New recording (R)">● Record</button>
       <button class="ibtn" id="recv" type="button" title="Record video with sound (V)" aria-label="Record video">🎥</button>
+      <button class="ibtn" id="rpause" type="button" hidden title="Pause (P)" aria-label="Pause recording">⏸</button>
       <span class="timer" id="timer" hidden>0:00</span>
       <span id="live" class="meta" hidden><span class="dot"></span></span>
       <label class="ibtn" for="ofile" title="Upload Otter file(s) (U) · in Otter: ⋯ → Export → Audio (and Text)" aria-label="Upload Otter file(s)">⤒</label>
@@ -1241,7 +1245,7 @@ async function drawPost(p) {
           ${src ? `<button type="button" role="menuitem" id="pSrc">🎙 Source recording</button>` : ""}<a role="menuitem" href="./" target="_blank" rel="noopener">Visitor view ↗</a></div></div></div>
     <div class="bis" lang="ar">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
     <p class="pnote">Note pane (private). Type straight in; it saves by itself. The talk’s text is published as an Article on the main site, not here.</p>
-    <section class="np" id="nEd"><input class="np-ti" id="nTitle" value="${esc(p.title)}" aria-label="Title">${editorHTML("p" + p.id, noteHtml)}</section>
+    <section class="np" id="nEd"><label class="tlab" for="nTitle">Title</label><input class="np-ti" id="nTitle" value="${esc(p.title)}" aria-label="Title">${editorHTML("p" + p.id, noteHtml)}</section>
     <div class="tools"><label for="pYt">YouTube link</label><input id="pYt" class="linkin" placeholder="https://youtu.be/…" value="${esc(p.ytUrl || "")}"><button class="btn ghost" id="pYtS" type="button">Save link</button></div>
     <div class="tools"><label for="pArt">Article link</label><input id="pArt" class="linkin" placeholder="https://basheerawanazeera.github.io/BasheeraWaNazeera/…" value="${esc(p.articleUrl || "")}"><button class="btn ghost" id="pArtS" type="button">Save link</button></div>
     <section class="privbox" aria-label="Private files"><h3>Private · your Google Drive</h3><p class="pnote">Visitors never see this box.</p><table class="files"><tbody id="pPriv"><tr><td class="pnote">Loading…</td></tr></tbody></table></section>`;
@@ -1507,7 +1511,7 @@ async function drawMMJNote(r) {
   N.innerHTML = `<div class="crumb">${pathHTML(placeOf(r))}</div><h2 class="ptitle">${esc(r.title)}</h2>
     <div class="chips2"><span class="chip">📝 MMJ note · from Siyagah</span><span class="chip ${r.vis ? "pub" : "draft"}">${r.vis ? "👁 Visitors may see it" : "🔒 Private"}</span>${r.at ? `<span class="chip">${esc(when(r.at))}</span>` : ""}${r.tags.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
     <div class="nbar"><span class="fname">📁 <b>${esc(folderOf(r))}</b>${r.mmjAll.length > 1 ? ` <span class="pnote">+ ${r.mmjAll.length - 1} more folder(s)</span>` : ""}</span>${mmjCan() ? `<button class="btn ghost" id="mnMove" type="button">Move to folder…</button><button class="btn ghost" id="mnVis" type="button">${r.vis ? "🔒 Make private" : "👁 Show to visitors"}</button><button class="ib" id="mnDel" type="button" title="Delete (to Siyagah’s Trash)" aria-label="Delete">🗑</button>` : ""}<a class="btn ghost" href="https://siyagah.github.io/" target="_blank" rel="noopener">↗ Siyagah</a></div>
-    ${mmjCan() ? `<section class="np" id="nEd"><input class="np-ti" id="nTitle" value="${esc(r.title)}" aria-label="Title">${editorHTML("m" + fnv(r.nid), "")}</section><p class="pnote">Saved through Siyagah: each change shows ⏳ until a Siyagah window (any device) applies it, usually within seconds.</p>`
+    ${mmjCan() ? `<section class="np" id="nEd"><label class="tlab" for="nTitle">Title</label><input class="np-ti" id="nTitle" value="${esc(r.title)}" aria-label="Title">${editorHTML("m" + fnv(r.nid), "")}</section><p class="pnote">Saved through Siyagah: each change shows ⏳ until a Siyagah window (any device) applies it, usually within seconds.</p>`
       : `<p class="pnote">Read here from Siyagah’s shared copy. Connect Siyagah (badge beside “The Map”) to edit, move and delete it from here.</p><iframe class="mmjview" id="mmjview" title="${esc(r.title)}" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>`}`;
   if (mmjCan()) { const eid = "m" + fnv(r.nid), ed = $("fw-ed-" + eid); ed.innerHTML = cleanHTML(r.html || "<p></p>"); const orig = noPicSrc(ed.innerHTML);
     wireEditor($("nEd"), eid, async html => { const h = noPicSrc(html); if (h === orig || h === noPicSrc(cleanHTML(MMJN.find(x => x.nid === r.nid)?.html))) return; await mmjNoteEdit(r, { content: h }, `edit “${r.title.slice(0, 40)}”`); });
@@ -1845,7 +1849,7 @@ function drawCard(c) {
       <span class="ml">By</span><span>${esc(c.by || "—")}</span>
       <span class="ml">Updated</span><span>${c.at ? esc(when(c.at)) : "—"}</span>
     </div>
-    <section class="np" id="nEd"><input class="np-ti" id="nTitle" value="${esc(c.title)}" aria-label="Title">${editorHTML("c" + c.id, c.html || html2(c.what))}</section>
+    <section class="np" id="nEd"><label class="tlab" for="nTitle">Title</label><input class="np-ti" id="nTitle" value="${esc(c.title)}" aria-label="Title">${editorHTML("c" + c.id, c.html || html2(c.what))}</section>
     ${c.items?.length ? `<div class="citems"><h3 class="pnote">Items (${c.items.length})</h3>${c.items.map(x => `<div><b>${esc(x.n ?? "")}${x.topic ? " · " + esc(x.topic) : ""}</b><br>${esc(x.q || "")}${x.a ? `<br><span class="pnote">${esc(x.a)}</span>` : ""}${x.note ? `<br><i class="pnote">${esc(x.note)}</i>` : ""}</div>`).join("")}</div>` : ""}
     <label class="chk"><input type="checkbox" id="cShow"${c.show ? " checked" : ""}${c.mmj || c.pkey ? "" : " disabled"}> Show to visitors: ${c.pkey ? "anyone with its page link can open it" + (c.mmj ? ", and its link shows under its Mapping My Journey folder" : "") : "its link under its Mapping My Journey folder" + (c.mmj ? "" : " (choose a Map folder first)")}.</label>
     ${c.pkey ? `<p class="pnote">📄 This page is kept in your Library, outside Claude${c.show ? " (public)" : " (private: only you, signed in)"}.${c.orig ? ` Old Claude copy: <a href="${esc(c.orig)}" target="_blank" rel="noopener">↗ open</a>.` : ""}</p>` : ""}`;
@@ -1946,7 +1950,7 @@ function showNote0() {
     <div id="nAudio" hidden></div>
     <div class="bis" lang="ar">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
     <p class="pnote">Notes and transcript (private). Type straight in; it saves by itself.</p>
-    <section class="np" id="nEd"><input class="np-ti" id="nTitle" value="${esc(r.title)}" aria-label="Title">${editorHTML("v" + r.id, noteHtml)}</section>
+    <section class="np" id="nEd"><label class="tlab" for="nTitle">Title</label><input class="np-ti" id="nTitle" value="${esc(r.title)}" aria-label="Title">${editorHTML("v" + r.id, noteHtml)}</section>
     <section class="privbox" aria-label="Private files"><h3>Private · your Google Drive</h3><p class="pnote">In your Drive folder “To BwN”. Nobody else can open them unless you share the link.</p>
       <table class="files"><tbody>${(r.files || []).map(x => `<tr><td>${x !== au && /^(audio|video)\//.test(x.mime || "") ? `<button class="btn ghost" type="button" data-play="${esc(x.id)}" style="float:right">▶ Play here</button>` : ""}${x.audio ? "Recording" : "Transcript / file"}${OFFS.has(x.id) ? '<span class="offmark" title="On this device">📥</span>' : ""}<br><span class="pnote">${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name)}</span></td><td class="sz">${x.size ? (x.size / 1048576).toFixed(1) + " MB" : ""}</td></tr>`).join("") || `<tr><td class="pnote">No files.</td></tr>`}</tbody></table></section>`;
   if (r.lang === "Arabic") { const ed = N.querySelector(".fw-ed"); ed.lang = "ar"; ed.dir = "rtl"; }
@@ -1988,7 +1992,7 @@ function helpHTML() {
     <li><b>🗂 WorkFlow · private</b> (top of the Map): your work cards (lists, demos, reports, databases), one folder per Architect and, inside MSA, one per Lead (QuranRevival, Hadith, Dua, Health). Each Architect’s cards land straight in its own folder; only a card that names no known folder waits in <b>🆕 Inbox</b> with a New mark. Drag a card onto any folder to file it; + Folder, Rename and Move are under “All files” when a WorkFlow folder is open. Tap a card’s dot to go todo → working → done.</li>
     <li><b>Find bar</b> (in the top bar): search, filters by Topic · Subject · Project · Type with counts, Show all, Group and Sort; this device remembers them. <b>▦ Cards</b> shows everything as cards; <b>▥ Notebook</b> brings back the three sections. <b>+ Add item</b> adds a card (a file goes to your Drive folder “To BwN”).</li>
     <li><b>Note</b> (right): ▶ Play, the folder and Choose folder, 🔗 Links (Drive files, share link) and 🗑 on one bar; below it the notes and transcript, which save by itself.</li>
-    <li><b>Sizes:</b> drag the thin bars between the sections to make one wider. <b>⧉</b> on a section’s header pops it out as its own window: drag it by its header, resize it from any side or corner; <b>⇲</b> docks it back (View → Dock all sections). Every pop-up window has the same buttons on its title bar: <b>▾</b> folds it to its title bar, <b>◧ ◨</b> snap it to the left or right half, <b>▣</b> fills the page (again: back to its size), <b>⛶</b> full screen (Esc leaves). <b>⛶</b> is also on each docked section. On a card, <b>⧉ Open in a pop-up</b> opens its file here in such a window. <b>🌐 Sites</b> (menu bar) lists every live GitHub site with its link; tap one to open it in its own window, or <b>📋 Copy all links</b>. <b>📲 Install</b> (top bar, on phones, or whenever the browser offers it) puts BwN on the device as an app with its own icon, opening straight into your Library; on iPhone it shows the two Safari steps. <b>⧉</b> beside any folder opens that folder as its own window; open as many as you like, drag each by its title, resize it from any side or corner, and drop a file or card on it to file it there (View → Close all folder windows). Sizes are remembered on this device.</li><li><b>MMJ from Siyagah:</b> once Siyagah is connected (the badge beside “The Map”), your Mapping My Journey folders and 📝 notes come live from Siyagah; open a note to read it here. Editing MMJ notes and folders from BwN comes with Siyagah’s next step. <b>Order and move:</b> choose a folder and use its <b>↑ ↓</b> (or Alt+↑/↓, or the right-click menu) to move it up or down; drag a folder onto another folder to put it inside; drag files and cards onto any folder. <b>Sections:</b> <b>＋▤</b> makes a new Section, its own group at the top of the Map (private); drop any file, card or recording in it. <b>Folders:</b> tap a folder, then <b>＋📁 new · ✎ rename · ⇄ move · 🗑 delete</b> on the Map’s top row (⊞ / ⊟ open or close all, ＋🎬 new post, 📂 only folders with files), or right-click a folder (long-press on a phone) for the same menu. WorkFlow and Library folders change at once (delete can be undone); Mapping My Journey folders change through Siyagah’s shared folders (Stage 2).</li><li><b>📄 Pages outside Claude:</b> a card’s page (demo, list, report) is kept in your Library and opens on its own at <code>…/library/page.html</code>, private to you; tick <b>Show to visitors</b> on the card to make that page public (anyone with the link).</li><li><b>☰</b> (on the Files header) hides or shows the Map. <b>Status</b> (Any · To do · Doing · Done) filters the list; a search looks in every folder. The page remembers the folder and item you had open. <b>Find and sort</b>: search in the top bar; <b>Filters</b> and <b>Sort</b> sit on the Files bar: search, <b>Filters</b> (Topic, Subject, Project, Type, Group) and <b>Sort</b> by date, type, project, size or stage (Draft · Under process · Finished · Published). Every row and note shows 📁 where it belongs; Filters → Folder paths (or View) shows it in one line or as a tree.</li></ul>
+    <li><b>Sizes:</b> drag the thin bars between the sections to make one wider. <b>⧉</b> on a section’s header pops it out as its own window: drag it by its header, resize it from any side or corner; <b>⇲</b> docks it back (View → Dock all sections). Every pop-up window has the same buttons on its title bar: <b>▾</b> folds it to its title bar, <b>◧ ◨</b> snap it to the left or right half, <b>▣</b> fills the page (again: back to its size), <b>⛶</b> full screen (Esc leaves). <b>⛶</b> is also on each docked section. On a card, <b>⧉ Open in a pop-up</b> opens its file here in such a window. <b>⏸ Pause</b>: while recording, ⏸ beside the timer pauses (P key); ▶ carries on in the same recording. <b>🌐 Sites</b> (menu bar) lists every live GitHub site with its link; tap one to open it in its own window, or <b>📋 Copy all links</b>. <b>📲 Install</b> (top bar, on phones, or whenever the browser offers it) puts BwN on the device as an app with its own icon, opening straight into your Library; on iPhone it shows the two Safari steps. <b>⧉</b> beside any folder opens that folder as its own window; open as many as you like, drag each by its title, resize it from any side or corner, and drop a file or card on it to file it there (View → Close all folder windows). Sizes are remembered on this device.</li><li><b>MMJ from Siyagah:</b> once Siyagah is connected (the badge beside “The Map”), your Mapping My Journey folders and 📝 notes come live from Siyagah; open a note to read it here. Editing MMJ notes and folders from BwN comes with Siyagah’s next step. <b>Order and move:</b> choose a folder and use its <b>↑ ↓</b> (or Alt+↑/↓, or the right-click menu) to move it up or down; drag a folder onto another folder to put it inside; drag files and cards onto any folder. <b>Sections:</b> <b>＋▤</b> makes a new Section, its own group at the top of the Map (private); drop any file, card or recording in it. <b>Folders:</b> tap a folder, then <b>＋📁 new · ✎ rename · ⇄ move · 🗑 delete</b> on the Map’s top row (⊞ / ⊟ open or close all, ＋🎬 new post, 📂 only folders with files), or right-click a folder (long-press on a phone) for the same menu. WorkFlow and Library folders change at once (delete can be undone); Mapping My Journey folders change through Siyagah’s shared folders (Stage 2).</li><li><b>📄 Pages outside Claude:</b> a card’s page (demo, list, report) is kept in your Library and opens on its own at <code>…/library/page.html</code>, private to you; tick <b>Show to visitors</b> on the card to make that page public (anyone with the link).</li><li><b>☰</b> (on the Files header) hides or shows the Map. <b>Status</b> (Any · To do · Doing · Done) filters the list; a search looks in every folder. The page remembers the folder and item you had open. <b>Find and sort</b>: search in the top bar; <b>Filters</b> and <b>Sort</b> sit on the Files bar: search, <b>Filters</b> (Topic, Subject, Project, Type, Group) and <b>Sort</b> by date, type, project, size or stage (Draft · Under process · Finished · Published). Every row and note shows 📁 where it belongs; Filters → Folder paths (or View) shows it in one line or as a tree.</li></ul>
     <h3>Where your files are kept</h3><ul>
     <li><b>Recordings and Otter files:</b> in your own Google Drive (BasheeraWaNazeera@gmail.com) → My Drive → folder <b>“To BwN”</b>. Nobody else can open them unless you press “Share link”.</li>
     <li><b>Title, folder, transcript and notes:</b> in the BWN Firebase database (project basheera-wa-nazeera), readable only by your Google account.</li>
@@ -2000,7 +2004,7 @@ function helpHTML() {
 function drawDraft() {
   const N = $("note"), d = draft;
   const kind = d.kind === "rec" ? "New recording" : d.kind === "up" ? "New upload" : "Taken in from Drive";
-  N.innerHTML = `<input class="np-ti" id="dTitle" value="${esc(d.title || "")}" placeholder="Title" aria-label="Title">
+  N.innerHTML = `<label class="tlab" for="dTitle">Title</label><input class="np-ti" id="dTitle" value="${esc(d.title || "")}" placeholder="Title" aria-label="Title">
     <span class="meta">${kind} · not saved yet</span>
     ${d.kind === "rec" ? `<label class="chk stampsw"><input type="checkbox" id="dStamp" ${stampOn() ? "checked" : ""}> 🕘📍 Time, date and place stamp</label>` : ""}
     ${d.kind === "rec" && d.video ? (d.blob ? `<div class="vwrap"><video id="dPlay" class="vrec" controls playsinline></video>${d.stamp && !d.burnt ? `<span class="vstamp">${esc(d.stamp)}</span>` : ""}</div>`
@@ -2075,7 +2079,8 @@ async function takeIn() { try { await api.ensureDrive?.(); const docs = await ap
 $("pick").onclick = takeIn;
 
 // Record here (MyVoice): audio + free live transcript (English, Bangla, Arabic)
-let mr, chunks = [], t0 = 0, tick, sr, srOn = false, finalText = "";
+let mr, chunks = [], t0 = 0, tick, sr, srOn = false, finalText = "", pausedMs = 0, pauseAt = 0;
+const recSecs = () => (Date.now() - t0 - pausedMs - (pauseAt ? Date.now() - pauseAt : 0)) / 1000;
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 // cameras (owner, 7 Nov: “Enable back cam too”; 8 Nov: it crashed a few seconds in). The camera goes straight to the recorder again
 // (the drawing step used to switch cameras mid-recording used too much of the phone's memory); you choose front or back before you start.
@@ -2137,13 +2142,14 @@ function recGo(d) { const cam = d.stream, video = d.video, code = $("rlang").val
   const type = (video ? ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/mp4", "video/webm"] : ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg"]).find(t => window.MediaRecorder?.isTypeSupported?.(t)) || "";
   mr = new MediaRecorder(stream, type ? { mimeType: type, ...(video ? { videoBitsPerSecond: 1200000, audioBitsPerSecond: 96000 } : { audioBitsPerSecond: 64000 }) } : undefined); chunks = []; finalText = "";
   mr.ondataavailable = e => e.data.size && chunks.push(e.data);
-  mr.onstop = () => { const secs = (Date.now() - t0) / 1000; stream.getTracks().forEach(t => t.stop()); cam.getTracks().forEach(t => t.stop()); burnStop(); if (video) VC = null; clearInterval(tick); srOn = false; try { sr?.stop(); } catch { }
+  mr.onstop = () => { const secs = recSecs(); pausedMs = 0; pauseAt = 0; $("rpause").hidden = true; $("timer").classList.remove("paused"); stream.getTracks().forEach(t => t.stop()); cam.getTracks().forEach(t => t.stop()); burnStop(); if (video) VC = null; clearInterval(tick); srOn = false; try { sr?.stop(); } catch { }
     $("rec").textContent = "● Record"; $("rec").classList.remove("on"); $("recv").textContent = "🎥"; $("recv").classList.remove("on"); $("rec").disabled = $("recv").disabled = false; $("live").hidden = true; $("timer").hidden = true; $("rlang").disabled = false;
     if (draft !== d) return; // discarded while recording
     d.blob = new Blob(chunks, { type: mr.mimeType || (video ? "video/webm" : "audio/webm") }); chunks = []; d.dur = fmt(secs); d.stream = null;
     if ($("dText")) d.text = $("dText").value; if ($("dTitle")) d.title = $("dTitle").value;
     if (!d.title) d.title = (video ? "Video note " : "Voice note ") + stamp(); drawDraft(); };
-  mr.start(1000); t0 = Date.now(); tick = setInterval(() => $("timer").textContent = fmt((Date.now() - t0) / 1000), 500);
+  mr.start(1000); t0 = Date.now(); pausedMs = 0; pauseAt = 0; tick = setInterval(() => $("timer").textContent = fmt(recSecs()), 500);
+  if (typeof mr.pause === "function") { const pb = $("rpause"); pb.hidden = false; pb.textContent = "⏸"; pb.title = "Pause (P)"; pb.setAttribute("aria-label", "Pause recording"); }
   const rb = video ? $("recv") : $("rec"); rb.textContent = "■ Stop"; rb.classList.add("on"); (video ? $("rec") : $("recv")).disabled = true; $("live").hidden = false; $("timer").hidden = false; $("rlang").disabled = true;
   if (draft === d) drawDraft();
   if (SR) { sr = new SR(); sr.lang = code; sr.continuous = true; sr.interimResults = true; srOn = true;
@@ -2159,6 +2165,13 @@ function recGo(d) { const cam = d.stream, video = d.video, code = $("rlang").val
     try { sr.start(); } catch { } }
 }
 $("rec").onclick = () => record(false); $("recv").onclick = () => record(true);
+// ⏸ Pause / ▶ Resume while recording (owner, 30 Nov): one recording file, the paused part is left out; live typing pauses too
+function recPause() {
+  if (!mr || mr.state === "inactive" || typeof mr.pause !== "function") return; const pb = $("rpause");
+  if (mr.state === "recording") { mr.pause(); pauseAt = Date.now(); try { sr?.stop(); } catch { } pb.textContent = "▶"; pb.title = "Resume (P)"; pb.setAttribute("aria-label", "Resume recording"); $("timer").classList.add("paused"); $("live").hidden = true; toast("Paused. Press ▶ to carry on recording."); }
+  else if (mr.state === "paused") { mr.resume(); pausedMs += Date.now() - pauseAt; pauseAt = 0; if (srOn) try { sr.start(); } catch { } pb.textContent = "⏸"; pb.title = "Pause (P)"; pb.setAttribute("aria-label", "Pause recording"); $("timer").classList.remove("paused"); $("live").hidden = false; }
+}
+$("rpause").onclick = recPause;
 
 // ---------- tabs (phone + tablet) ----------
 function tab(t) { if (innerWidth >= 1000) return; $("panes").dataset.tab = t; $("tabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t)); }
@@ -2240,7 +2253,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !$("fpop").hidden) { fpopShow(false); $("wTog").focus(); return; }
   if (e.target.closest("input,textarea,select,[contenteditable]") || e.ctrlKey || e.metaKey || e.altKey || !ownerOk || !mapwin.hidden) return;
   const k = e.key.toLowerCase();
-  if (k === "r") { e.preventDefault(); record(); } else if (k === "v") { e.preventDefault(); record(true); } else if (k === "u") chooseFiles(); else if (k === "d") takeIn(); else if (k === "f") $("openMap").click();
+  if (k === "r") { e.preventDefault(); record(); } else if (k === "p" && mr && mr.state !== "inactive") { e.preventDefault(); recPause(); } else if (k === "v") { e.preventDefault(); record(true); } else if (k === "u") chooseFiles(); else if (k === "d") takeIn(); else if (k === "f") $("openMap").click();
   else if (k === "a") { e.preventDefault(); $("selAll").checked = true; $("selAll").onchange(); } else if (k === "m" && sel.size) bulkMove(); else if (e.key === "Delete" && sel.size) bulkDel(); else if (k === "?") { draft = null; cur = null; draw(); showNote(); }
 });
 
