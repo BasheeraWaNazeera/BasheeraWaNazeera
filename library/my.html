@@ -522,7 +522,7 @@ video.vrec{width:100%;max-height:60vh;border-radius:10px;background:#000;margin:
 <body>
 <div class="app">
   <nav class="menubar" aria-label="Menu" id="menubar">
-    <button class="brand" id="homeBrand" type="button" title="Home: All files, top"><span class="bicon" aria-hidden="true">🗄</span><span class="btxt"><span class="bname">BwN Database</span><small class="appver" id="appver" title="Version · date · time published (Sydney)">v01.15 - 30.11.2026 - 10.56AM</small></span></button>
+    <button class="brand" id="homeBrand" type="button" title="Home: All files, top"><span class="bicon" aria-hidden="true">🗄</span><span class="btxt"><span class="bname">BwN Database</span><small class="appver" id="appver" title="Version · date · time published (Sydney)">v01.16 - 30.11.2026 - 06.30PM</small></span></button>
     <span class="seg" role="group" aria-label="View"><a class="segb" href="./" id="toPub">Visitor view</a><span class="segb on" aria-current="page">My view</span></span>
     <span class="menus" id="menus"></span>
     <span class="mdiv" id="mdiv" aria-hidden="true"></span>
@@ -2103,10 +2103,27 @@ let VC = null;
 const camFace = () => { try { return localStorage.getItem("viCam") || "user"; } catch { return "user"; } };
 const camOpen = face => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: { facingMode: { ideal: face }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } } });
 function camStop() { if (!VC) return; VC.stream.getTracks().forEach(t => t.stop()); VC = null; }
-async function camFlip() { if (!VC || (mr && mr.state === "recording")) return; const face = VC.face === "user" ? "environment" : "user";
-  try { const st = await camOpen(face); camStop(); VC = { face, stream: st }; if (draft?.video) draft.stream = st; if ($("dPrev")) $("dPrev").srcObject = st;
-    try { localStorage.setItem("viCam", face); } catch { } if ($("dFlip")) $("dFlip").textContent = face === "user" ? "🔄 Back camera" : "🔄 Front camera"; }
-  catch { toast("This device has no other camera.", 4000); } }
+// switch camera (owner, 30 Nov: "back camera doesn't work"): most phones can't run two cameras at once, so the current one is
+// closed first, then the other is opened (facing direction, then by its name, e.g. "camera 0, facing back"); if that fails the old one comes back.
+async function camOpenFace(face) {
+  const A = { echoCancellation: true, noiseSuppression: true }, V = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } };
+  try { return await navigator.mediaDevices.getUserMedia({ audio: A, video: { ...V, facingMode: { exact: face } } }); } catch (e) { if (e?.name === "NotAllowedError") throw e; }
+  try { const want = face === "environment" ? /back|rear|environment|world/i : /front|user|face/i;
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+    const pick = cams.find(c => want.test(c.label)) || (face === "environment" && cams.length > 1 ? cams[cams.length - 1] : null);
+    if (pick) return await navigator.mediaDevices.getUserMedia({ audio: A, video: { ...V, deviceId: { exact: pick.deviceId } } }); } catch (e) { if (e?.name === "NotAllowedError") throw e; }
+  return camOpen(face);
+}
+async function camFlip() { if (!VC || (mr && mr.state === "recording")) return; const prev = VC.face, face = prev === "user" ? "environment" : "user";
+  const b = $("dFlip"); if (b) b.disabled = true;
+  camStop(); if (draft?.video) draft.stream = null; if ($("dPrev")) $("dPrev").srcObject = null;
+  let st = null, now = face, err = null;
+  try { st = await camOpenFace(face); const got = st.getVideoTracks()[0]?.getSettings?.().facingMode; if (got && got !== face) now = got; }
+  catch (e) { err = e; try { st = await camOpenFace(prev); now = prev; } catch { } }
+  if (st) { VC = { face: now, stream: st }; if (draft?.video) draft.stream = st; if ($("dPrev")) $("dPrev").srcObject = st; try { localStorage.setItem("viCam", now); } catch { } }
+  if (b) { b.disabled = false; b.textContent = now === "user" ? "🔄 Back camera" : "🔄 Front camera"; }
+  if (err) toast(err.name === "NotAllowedError" ? "Camera not allowed. Allow it in the browser’s site settings." : `Could not switch the camera (${err.name || "error"}). Close any other app using the camera and try again.`, 6000);
+  else if (!st) toast("The camera could not be opened. Close other camera apps and try again.", 6000); }
 // time, date and place stamp (owner, 8 Nov), on/off; title like “10.Aug.26 - 09.00 PM - Sydney”
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const stampOn = () => { try { return localStorage.getItem("viStamp") !== "0"; } catch { return true; } };
@@ -2125,7 +2142,7 @@ function stampStart(d) { if (!stampOn()) return; d.t0 = new Date(); d.stamp = st
 async function record(video = false) { video = video === true;
   if (mr && mr.state === "recording") { mr.stop(); return; }
   if (video && draft?.kind === "rec" && draft.video && draft.ready) return recGo(draft); // second tap of 🎥 starts
-  let stream; try { stream = video ? await camOpen(camFace()) : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  let stream; try { stream = video ? await camOpenFace(camFace()) : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
   catch { toast(video ? "Camera or microphone not allowed. Allow both in the browser’s site settings and try again." : "Microphone not allowed. Allow it in the browser’s site settings and try again.", 6000); return; }
   if (video) { camStop(); VC = { face: camFace(), stream }; }
   const L = LANGS[$("rlang").value];
