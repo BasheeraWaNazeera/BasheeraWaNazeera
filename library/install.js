@@ -24,7 +24,7 @@
     no.onclick = () => { try { localStorage.setItem("bwnInstallSnooze", String(Date.now() + 30 * 864e5)); } catch { } wrap.remove(); };
     wrap.append(btn, no); document.body.append(wrap);
   }
-  btn.type = "button"; btn.textContent = "📲 Install"; btn.title = "Put BwN on this device as an app, with its own icon"; btn.hidden = true;
+  btn.type = "button"; btn.innerHTML = "📲<span class=\"ilab\"> Install</span>"; btn.setAttribute("aria-label", "Install BwN as an app"); btn.title = "Put BwN on this device as an app, with its own icon"; btn.hidden = true;
   const show = on => { btn.hidden = !on; if (wrap) wrap.hidden = !on; };
   let ev = null;
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; show(true); }); // our own visible button replaces Chrome's bar, so nothing is lost
