@@ -158,13 +158,15 @@ body.pop-on .main{display:block;min-height:40vh}
 .fw-ed p{margin:0 0 .6em}
 .fw-ed .ts{font-family:var(--f-mono);font-size:.74rem;color:var(--gold);margin-right:6px}
 ::highlight(nt-find){background:color-mix(in srgb,var(--gold) 35%,transparent)}
+/* review 13 Dec: on a phone "Video Library" sits as a smaller second line instead of wrapping with a stray dot */
+@media (max-width:560px){.h1v{display:block;font-size:.62em;margin-top:2px}.h1d{display:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>Basheera Wa Nazeera · Video Library</h1>
+      <h1>Basheera Wa Nazeera<span class="h1v"><span class="h1d"> · </span>Video Library</span></h1>
       <p>Talks in Bangla and English: watch and listen</p>
     </div>
     <div class="auth">

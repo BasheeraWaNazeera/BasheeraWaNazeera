@@ -427,7 +427,7 @@ video.vrec{width:100%;max-height:60vh;border-radius:10px;background:#000;margin:
 .fpop select{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:4px 6px}
 .fpop label,.fpop .pv{font-size:.75rem;color:var(--muted)}
 .fpop .pv{display:flex;align-items:center;gap:6px}
-.cvtop{display:flex;justify-content:flex-end;padding:0 0 8px}
+.cvtop{display:flex;justify-content:flex-end;padding:0 0 8px;container-type:inline-size} /* review 13 Dec: the filter row keeps its even phone/computer layout in Cards too */
 .rowpath.tree .pt{display:block}
 .rowpath.tree .pt::before{content:"└ ";opacity:.6}
 .rowpath.tree .pt:first-child::before{content:"📁 ";opacity:1}
@@ -526,7 +526,7 @@ video.vrec{width:100%;max-height:60vh;border-radius:10px;background:#000;margin:
 <body>
 <div class="app">
   <nav class="menubar" aria-label="Menu" id="menubar">
-    <button class="brand" id="homeBrand" type="button" title="Home: All files, top"><span class="bicon" aria-hidden="true">🗄</span><span class="btxt"><span class="bname">BwN Database</span><small class="appver" id="appver" title="Version · date · time published (Sydney)">v01.18 - 13.12.2026 - 09.30PM</small></span></button>
+    <button class="brand" id="homeBrand" type="button" title="Home: All files, top"><span class="bicon" aria-hidden="true">🗄</span><span class="btxt"><span class="bname">BwN Database</span><small class="appver" id="appver" title="Version · date · time published (Sydney)">v01.19 - 13.12.2026 - 09.33PM</small></span></button>
     <span class="seg" role="group" aria-label="View"><a class="segb" href="./" id="toPub">Visitor view</a><span class="segb on" aria-current="page">My view</span></span>
     <span class="menus" id="menus"></span>
     <span class="mdiv" id="mdiv" aria-hidden="true"></span>
