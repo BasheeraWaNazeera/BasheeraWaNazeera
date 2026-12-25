@@ -166,6 +166,7 @@ body.pop-on .main{display:block;min-height:40vh}
 <div class="wrap">
   <header>
     <div class="brand">
+      <button id="homebtn" class="optbtn" type="button" title="Home: all videos, and Version History">🏠 Home</button>
       <h1>Basheera Wa Nazeera<span class="h1v"><span class="h1d"> · </span>Video Library</span></h1>
       <p>Talks in Bangla and English: watch and listen</p>
     </div>
@@ -197,6 +198,8 @@ body.pop-on .main{display:block;min-height:40vh}
 </div>
 <script type="module" src="app.js"></script>
 <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(() => { });</script>
+<script src="./version-history.js"></script>
+<script>bwnHomeMenu(document.getElementById("homebtn"), () => { location.href = "./"; });</script>
 <script src="./install.js" defer></script>
 </body>
 </html>
