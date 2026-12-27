@@ -315,11 +315,11 @@ const TOP = () => {
 };
 makePopup($("mapwin"), "map", "The Map", () => {
   const y = Math.max(8, TOP()), w = Math.max(320, Math.min(400, Math.round(innerWidth * .3)));
-  return { x: 16, y, w, h: Math.max(240, innerHeight - y - 16) };
+  return { x: 16, y, w, h: Math.max(240, innerHeight - y - 44) };
 });
 makePopup($("postwin"), "note", "Video · note pane", () => {
   const y = Math.max(8, TOP()), x = Math.max(16, Math.min(400, Math.round(innerWidth * .3))) + 32;
-  return { x, y, w: Math.max(320, innerWidth - x - 16), h: Math.max(240, innerHeight - y - 16) };
+  return { x, y, w: Math.max(320, innerWidth - x - 16), h: Math.max(240, innerHeight - y - 44) };
 });
 let popOn = safeGet("bwnlib.pop") !== "0";
 function applyPop() {

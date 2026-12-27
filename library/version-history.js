@@ -5,6 +5,7 @@
 // A grouped entry uses label in place of v. Release notes never go to the PMS (CLAUDE.md).
 (function () {
   const VERSIONS = [
+    { v: "01.22", date: "26 Dec 2026", lines: ["Easier to see and read: the Cards layout button, the short message at the bottom of the screen, and The Map's heading.", "Video Library page: the channel link is no longer hidden behind the pop-up windows, and a stray \"Not now\" button is gone."] },
     { v: "01.21", date: "26 Dec 2026", lines: ["🏠 Home is the first menu, before File, in the Database, and a 🏠 Home button is on the Video Library page too.", "🏠 Home ▸ 🆕 Version History lists what is new in each version, newest first."] },
     { v: "01.20", date: "17 Dec 2026", lines: ["One name everywhere: rename a recording's title and its Drive files take the same name; rename a Drive file and the title follows."] },
     { label: "What's NEW in v01.17 to v01.19", date: "12–13 Dec 2026", lines: ["Help is grouped in four sections, and the phone menus fit on screen in one line.", "On a phone the bulk buttons show only when something is ticked, and + Add sits beside search.", "The Cards layout's filter row fits on a phone and a computer; the visitor page title sits on two tidy lines on phones."] },

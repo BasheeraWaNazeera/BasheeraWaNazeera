@@ -6,6 +6,7 @@
   const phone = ios || matchMedia("(pointer: coarse)").matches;
   const st = document.createElement("style");
   st.textContent = `.install-wrap{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:900;display:flex;gap:6px;align-items:center}
+.install-wrap[hidden]{display:none}
 .install-wrap #installBtn{border:0;border-radius:999px;padding:9px 16px;background:#1f5c47;color:#fff;font:600 .9rem system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 .install-no{border:1px solid rgba(0,0,0,.15);border-radius:999px;padding:7px 12px;background:#fff;color:#1d2a27;font:500 .82rem system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:pointer}
 .ins-ov{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.45);display:grid;place-items:end center;padding:12px}

@@ -47,7 +47,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .brand .bicon{font-size:1.25em;line-height:1}.brand .btxt{display:flex;flex-direction:column;align-items:flex-start}.brand .bname{letter-spacing:.01em}
 .appver{font-family:var(--f-ui,system-ui);font-size:.5em;opacity:.78;letter-spacing:.03em;margin-top:2px;white-space:nowrap}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;margin-right:8px;background:var(--bg)}
-.segb{font-size:.82rem;padding:3px 11px;border-radius:999px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.segb{font-family:inherit;border:0;background:transparent;cursor:pointer;font-size:.82rem;padding:3px 11px;border-radius:999px;color:var(--muted);text-decoration:none;white-space:nowrap}
 .segb.on{background:var(--accent);color:var(--panel)}
 a.segb:hover{color:var(--accent)}
 .st{font-size:.72rem;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px;font-weight:500}
@@ -120,7 +120,7 @@ a.segb:hover{color:var(--accent)}
 .drop a{display:block;color:var(--ink);text-decoration:none;padding:7px 10px;border-radius:6px;font-size:.9rem}
 .drop a:hover{background:var(--accent-soft)}
 .ph{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px;display:grid;gap:6px}
-.ph h2{font-family:var(--f-display);font-weight:400;font-size:1.1rem;margin:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ph h2{flex-wrap:wrap;white-space:nowrap;font-family:var(--f-display);font-weight:400;font-size:1.1rem;margin:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .ph h2 small{font-family:var(--f-body);font-size:.78rem;color:var(--muted)}
 input[type=search],input[type=text],textarea,.sel{font:inherit;font-size:.92rem;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%;min-width:0}
 .chk{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted)}
@@ -506,7 +506,7 @@ video.vrec{width:100%;max-height:60vh;border-radius:10px;background:#000;margin:
 .menubar .opsmsg{color:rgba(255,255,255,.85)}
 .menubar .drop{color:var(--ink)}
 .tree .tsec,.ltree .tsec{list-style:none;font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 6px 2px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 16px;border-radius:999px;font-size:.88rem;max-width:calc(100vw - 32px);z-index:3000}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 16px;border-radius:18px;font-size:.88rem;width:max-content;max-width:calc(100vw - 32px);text-align:center;z-index:3000}
 /* in-file players, folder hits in a search, back to search, offline (owner, 14 Nov) */
 .pl{margin:8px 0 10px}.pl audio{width:100%}.pl video{width:100%;max-height:60vh;border-radius:10px;background:#000}
 .pl.vid iframe{width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:10px;background:#000;display:block}
@@ -526,7 +526,7 @@ video.vrec{width:100%;max-height:60vh;border-radius:10px;background:#000;margin:
 <body>
 <div class="app">
   <nav class="menubar" aria-label="Menu" id="menubar">
-    <button class="brand" id="homeBrand" type="button" title="Home: All files, top"><span class="bicon" aria-hidden="true">🗄</span><span class="btxt"><span class="bname">BwN Database</span><small class="appver" id="appver" title="Version · date · time published (Sydney)">v01.21 - 26.12.2026 - 09.30AM</small></span></button>
+    <button class="brand" id="homeBrand" type="button" title="Home: All files, top"><span class="bicon" aria-hidden="true">🗄</span><span class="btxt"><span class="bname">BwN Database</span><small class="appver" id="appver" title="Version · date · time published (Sydney)">v01.22 - 27.12.2026 - 04.19PM</small></span></button>
     <span class="seg" role="group" aria-label="View"><a class="segb" href="./" id="toPub">Visitor view</a><span class="segb on" aria-current="page">My view</span></span>
     <span class="menus" id="menus"></span>
     <span class="mdiv" id="mdiv" aria-hidden="true"></span>
