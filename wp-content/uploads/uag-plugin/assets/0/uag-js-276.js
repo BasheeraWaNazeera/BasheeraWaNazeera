@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", function(){ window.addEventListener( 'load', function() {
-	UAGBCounter.init( '.uagb-block-0180ba56', {"layout":"number","heading":"Add Your Title Here\u2026","numberPrefix":"","numberSuffix":"%","startNumber":0,"endNumber":80,"totalNumber":100,"decimalPlaces":0,"animationDuration":1500,"thousandSeparator":",","circleSize":230,"circleStokeSize":8,"isFrontend":true} );
+	UAGBCounter.init( ".uagb-block-0180ba56", {"layout":"number","heading":"Add Your Title Here\u2026","numberPrefix":"","numberSuffix":"%","startNumber":0,"endNumber":80,"totalNumber":100,"decimalPlaces":0,"animationDuration":1500,"thousandSeparator":",","circleSize":230,"circleStokeSize":8,"isFrontend":true} );
 });
 var ssLinksParent = document.querySelector( '.uagb-block-c42b8136' );
 ssLinksParent?.addEventListener( 'keyup', function ( e ) {
