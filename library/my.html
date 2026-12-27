@@ -526,7 +526,7 @@ video.vrec{width:100%;max-height:60vh;border-radius:10px;background:#000;margin:
 <body>
 <div class="app">
   <nav class="menubar" aria-label="Menu" id="menubar">
-    <button class="brand" id="homeBrand" type="button" title="Home: All files, top"><span class="bicon" aria-hidden="true">🗄</span><span class="btxt"><span class="bname">BwN Database</span><small class="appver" id="appver" title="Version · date · time published (Sydney)">v01.22 - 27.12.2026 - 04.19PM</small></span></button>
+    <button class="brand" id="homeBrand" type="button" title="Home: All files, top"><span class="bicon" aria-hidden="true">🗄</span><span class="btxt"><span class="bname">BwN Database</span><small class="appver" id="appver" title="Version · date · time published (Sydney)">v01.23 - 27.12.2026 - 04.20PM</small></span></button>
     <span class="seg" role="group" aria-label="View"><a class="segb" href="./" id="toPub">Visitor view</a><span class="segb on" aria-current="page">My view</span></span>
     <span class="menus" id="menus"></span>
     <span class="mdiv" id="mdiv" aria-hidden="true"></span>
@@ -1735,8 +1735,11 @@ function ctxMenu(x, y, v) { const c = fctx(v), m = $("ctx"); if (!c || !ownerOk)
   m.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => { m.hidden = true; it[+b.dataset.i][1](); }); m.querySelector("button:not(:disabled)")?.focus(); }
 $("ltree").addEventListener("contextmenu", e => { const r = e.target.closest(".lr[data-f],.lr[data-lf],.lr[data-wf],.tsec[data-wf]"); if (!r || !ownerOk) return; const v = vOfRow(r); if (v === null) return;
   e.preventDefault(); view = v; draw(); ctxMenu(e.clientX, e.clientY, v); });
-let lpT; $("ltree").addEventListener("pointerdown", e => { if (e.pointerType !== "touch") return; const r = e.target.closest(".lr[data-f],.lr[data-lf],.lr[data-wf]"); if (!r) return;
-  clearTimeout(lpT); lpT = setTimeout(() => { const v = vOfRow(r); if (v === null) return; view = v; draw(); ctxMenu(e.clientX, e.clientY, v); }, 550); });
+let lpT, lpHit = false; $("ltree").addEventListener("pointerdown", e => { if (e.pointerType !== "touch") return; const r = e.target.closest(".lr[data-f],.lr[data-lf],.lr[data-wf],.tsec[data-wf]"); if (!r) return;
+  clearTimeout(lpT); lpT = setTimeout(() => { const v = vOfRow(r); if (v === null) return; lpHit = true; view = v; draw(); ctxMenu(e.clientX, e.clientY, v); }, 550); });
+// the click that lifting the finger sends must not close the menu the long press just opened
+document.addEventListener("pointerdown", () => { lpHit = false; }, true);
+document.addEventListener("click", e => { if (!lpHit) return; lpHit = false; e.stopPropagation(); e.preventDefault(); }, true);
 ["pointerup", "pointermove", "pointercancel"].forEach(t => $("ltree").addEventListener(t, () => clearTimeout(lpT)));
 document.addEventListener("click", e => { if (!$("ctx").hidden && !e.target.closest("#ctx")) $("ctx").hidden = true; });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("ctx").hidden) $("ctx").hidden = true; });
